@@ -38,7 +38,7 @@ export const Items = () => {
             })
           }
         >
-          Thêm sản phẩm
+          Thêm mặt hàng
         </Button>
       </Flex>
       <Table className="rounded-lg border border-gray-300" mt={40}>
