@@ -50,7 +50,7 @@ export const ProductModal = ({ product }: Props) => {
   console.log(itemsData)
 
   const { mutate: create } = useMutation({
-    mutationKey: ["createItem"],
+    mutationKey: ["createProduct"],
     mutationFn: createProduct,
     onSuccess: () => {
       modals.closeAll()
@@ -66,7 +66,7 @@ export const ProductModal = ({ product }: Props) => {
   })
 
   const { mutate: update } = useMutation({
-    mutationKey: ["updateItem"],
+    mutationKey: ["updateProduct"],
     mutationFn: updateProduct,
     onSuccess: () => {
       modals.closeAll()
@@ -145,6 +145,7 @@ export const ProductModal = ({ product }: Props) => {
           ))}
           <ActionIcon
             color="blue"
+            variant="outline"
             onClick={() => append({ _id: "", quantity: 1 })}
           >
             <IconPlus size={16} />
