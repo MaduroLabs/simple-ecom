@@ -12,8 +12,7 @@ import {
   Text,
   TextInput,
   rem,
-  Tooltip,
-  Badge
+  Tooltip
 } from "@mantine/core"
 import { IconPlus, IconSearch } from "@tabler/icons-react"
 import { modals } from "@mantine/modals"
@@ -148,16 +147,6 @@ export const Products = () => {
                   <Table.Td fw={500} w={"30%"}>
                     <Flex align={"center"} gap={12}>
                       <Text>{product.name}</Text>
-                      {product.isReady && (
-                        <Badge
-                          variant="outline"
-                          color="red"
-                          radius={"xl"}
-                          size="xs"
-                        >
-                          Sẵn hàng
-                        </Badge>
-                      )}
                     </Flex>
                   </Table.Td>
                   <Table.Td>
