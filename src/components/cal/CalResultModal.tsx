@@ -5,6 +5,7 @@ import {
   Button,
   Divider,
   Group,
+  Select,
   Table,
   Tabs,
   Text,
@@ -15,7 +16,7 @@ import { CalOrders } from "./CalOrders"
 import { useLogs } from "../../hooks/useLogs"
 import { CToast } from "../common/CToast"
 import { DatePickerInput } from "@mantine/dates"
-import { useEffect, useState } from "react"
+import { useMemo, useState } from "react"
 import {
   IconBox,
   IconClipboardList,
@@ -23,51 +24,29 @@ import {
 } from "@tabler/icons-react"
 
 interface Props {
-  items: {
-    _id: string
-    quantity: number
-    storageItems: {
-      code: string
-      name: string
-      receivedQuantity: {
-        quantity: number
-        real: number
-      }
-      deliveredQuantity: {
-        quantity: number
-        real: number
-      }
-      restQuantity: {
-        quantity: number
-        real: number
-      }
-      note?: string
-    }[]
-  }[]
-  orders: {
-    products: {
-      name: string
-      quantity: number
-    }[]
-    quantity: number
-  }[]
   readOnly?: boolean
   viewSingleDate?: boolean
   singleDate?: Date
+  startDate: string
+  endDate: string
 }
 
 export const CalResultModal = ({
-  items,
-  orders,
   readOnly,
   viewSingleDate,
-  singleDate
+  singleDate,
+  startDate,
+  endDate
 }: Props) => {
   const { searchItems } = useItems()
-  const { createLog } = useLogs()
+  const { createLogSession, getOrderLogsByRange } = useLogs()
   const [date, setDate] = useState<Date | null>(
     new Date(new Date().setHours(0, 0, 0, 0))
   )
+  const [session, setSession] = useState<"morning" | "afternoon">("morning")
+  const [filteredSession, setFilteredSession] = useState<
+    "morning" | "afternoon" | "all"
+  >("all")
 
   const { data: allItems } = useQuery({
     queryKey: ["searchItems"],
@@ -79,8 +58,42 @@ export const CalResultModal = ({
       )
   })
 
-  const { mutate: saveHistory, isPending: isSaving } = useMutation({
-    mutationFn: createLog,
+  const { data: orderLogsData } = useQuery({
+    queryKey: ["viewOrderLogsRange", startDate, endDate, filteredSession],
+    queryFn: () =>
+      getOrderLogsByRange({
+        startDate,
+        endDate,
+        session: filteredSession
+      }),
+    select: (data) => {
+      return data.data
+    }
+  })
+
+  const { items, orders } = useMemo(() => {
+    return {
+      items: orderLogsData?.items || [],
+      orders: orderLogsData?.orders || []
+    }
+  }, [orderLogsData])
+
+  // const { mutate: saveHistory, isPending: isSaving } = useMutation({
+  //   mutationFn: createLog,
+  //   onSuccess: () => {
+  //     CToast.success({
+  //       title: "Lưu lịch sử thành công"
+  //     })
+  //   },
+  //   onError: () => {
+  //     CToast.error({
+  //       title: "Lưu lịch sử thất bại"
+  //     })
+  //   }
+  // })
+
+  const { mutate: saveLogSession, isPending: isSavingSession } = useMutation({
+    mutationFn: createLogSession,
     onSuccess: () => {
       CToast.success({
         title: "Lưu lịch sử thành công"
@@ -93,9 +106,24 @@ export const CalResultModal = ({
     }
   })
 
-  useEffect(() => {
-    // (dev debug) console.log(date)
-  }, [date])
+  const sessions = [
+    {
+      label: "Buổi sáng",
+      value: "morning"
+    },
+    {
+      label: "Buổi chiều",
+      value: "afternoon"
+    }
+  ]
+
+  const filteredSessions = [
+    ...sessions,
+    {
+      label: "Tất cả",
+      value: "all"
+    }
+  ]
 
   return (
     <Box
@@ -117,6 +145,19 @@ export const CalResultModal = ({
         radius="xl"
         keepMounted={false}
       >
+        <Box w={"100%"} bg={"gray.1"} p={8} className="rounded-lg">
+          <Select
+            data={filteredSessions}
+            value={filteredSession}
+            onChange={(val) =>
+              setFilteredSession(val as "morning" | "afternoon" | "all")
+            }
+            label="Lọc theo buổi"
+            radius="md"
+            w={180}
+          />
+        </Box>
+        <Divider label="Kết quả" my={8} />
         <Tabs.List mb={8} justify="flex-start" style={{ gap: 12 }}>
           <Tabs.Tab
             value="items"
@@ -195,8 +236,18 @@ export const CalResultModal = ({
               leftSection={<IconCalendarPlus size={18} />}
               style={{ minWidth: 180, fontWeight: 500 }}
             />
+            <Select
+              label="Buổi"
+              data={sessions}
+              value={session}
+              onChange={(value) => setSession(value as "morning" | "afternoon")}
+              radius="md"
+              size="md"
+              w={180}
+              style={{ fontWeight: 500 }}
+            />
             <Button
-              loading={isSaving}
+              loading={isSavingSession}
               color="indigo"
               size="md"
               radius="xl"
@@ -205,10 +256,11 @@ export const CalResultModal = ({
               disabled={!date}
               onClick={() => {
                 if (date) {
-                  saveHistory({
+                  saveLogSession({
                     date,
                     items,
-                    orders
+                    orders,
+                    session
                   })
                 }
               }}
