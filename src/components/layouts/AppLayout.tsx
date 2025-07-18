@@ -2,13 +2,12 @@ import {
   AppShell,
   Badge,
   Box,
-  Button,
   Container,
   Flex,
   Group,
   rem
 } from "@mantine/core"
-import { Link, useNavigate } from "@tanstack/react-router"
+import { useNavigate } from "@tanstack/react-router"
 import { ReactNode, useEffect } from "react"
 import { useUserStore } from "../../store/userStore"
 import { UserMenu } from "./UserMenu"
@@ -18,31 +17,10 @@ import { saveToCookies } from "../../store/cookies"
 import { CToast } from "../common/CToast"
 import { NAVS } from "../../constants/navs"
 import { Notifications } from "./Notifications"
+import { NavButton } from "./NavButton"
 
 interface Props {
   children: ReactNode
-}
-
-const NavButton = ({ to, label }: { to: string; label: string }) => {
-  const pathname = window.location.pathname
-  const active = pathname === to
-  return (
-    <Button
-      component={Link}
-      to={to}
-      variant={active ? "light" : "subtle"}
-      color={active ? "indigo" : "gray"}
-      px="md"
-      radius="xl"
-      fw={500}
-      style={{
-        boxShadow: active ? "0 2px 12px 0 rgba(60,80,180,0.10)" : "none",
-        transition: "box-shadow 0.18s"
-      }}
-    >
-      {label}
-    </Button>
-  )
 }
 
 export const AppLayout = ({ children }: Props) => {
