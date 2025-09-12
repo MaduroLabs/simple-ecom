@@ -72,7 +72,7 @@ export const CalFileResultModal = ({
         background: "rgba(255,255,255,0.97)",
         borderRadius: rem(16),
         minWidth: 320,
-        maxWidth: 860,
+        maxWidth: "100%",
         margin: "0 auto"
       }}
     >
@@ -106,12 +106,17 @@ export const CalFileResultModal = ({
           </Tabs.Tab>
         </Tabs.List>
 
-        <Tabs.Panel value="items">
+        <Tabs.Panel value="items" className="p-3">
           <CalItems allItems={allItems} items={items} />
         </Tabs.Panel>
 
-        <Tabs.Panel value="orders">
-          <CalOrders orders={orders} allCalItems={items} date={date} />
+        <Tabs.Panel
+          value="orders"
+          className="mx-2 mb-4 rounded-xl border border-gray-100 bg-gray-50/80 p-4 shadow-sm"
+        >
+          <div className="rounded-lg bg-white p-4 shadow-sm">
+            <CalOrders orders={orders} allCalItems={items} date={date} />
+          </div>
         </Tabs.Panel>
       </Tabs>
 
