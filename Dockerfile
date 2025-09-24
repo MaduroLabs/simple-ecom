@@ -4,7 +4,7 @@ WORKDIR /app
 COPY package.json yarn.lock ./
 RUN yarn config set registry https://registry.npmjs.org \
  && yarn config set network-timeout 600000 -g \
- && yarn install --frozen-lockfile   # <— bỏ --network=host ở đây
+ && yarn install --frozen-lockfile  
 
 COPY . .
 RUN yarn build

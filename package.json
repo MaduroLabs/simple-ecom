@@ -7,7 +7,11 @@
     "start": "nest start",
     "start:dev": "nest start --watch",
     "build": "tsc",
-    "start:prod": "node dist/main"
+    "start:prod": "node dist/main",
+    "up:prod": "docker buildx build --platform linux/amd64 -t gunnyrealer9/candy-cal-be:latest --push .",
+    "up:staging": "docker buildx build --platform linux/amd64 -f Dockerfile.staging -t gunnyrealer9/candy-cal-be:staging --push .",
+    "dump:prod": "mongodump --uri=\"<REDACTED_MONGODB_URI>"",
+    "restore:staging": "mongorestore --uri=\"<REDACTED_MONGODB_URI>""
   },
   "dependencies": {
     "@nestjs/common": "^10.0.0",
