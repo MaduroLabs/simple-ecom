@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { useItems } from "../../hooks/useItems"
 import { Box, Button, Collapse, Divider, Stack, Tabs, rem } from "@mantine/core"
-import { SearchStorageItemResponse } from "../../hooks/models"
+import { ItemResponse } from "../../hooks/models"
 import { CalOrders } from "./CalOrders"
 import {
   IconBox,
@@ -51,21 +51,15 @@ export const CalFileResultModal = ({
   readOnly,
   date
 }: Props) => {
-  const { searchStorageItems } = useItems()
+  const { searchItems } = useItems()
   const [saveLogDiv, { toggle }] = useDisclosure(false)
   const { data: allItems } = useQuery({
-    queryKey: ["searchStorageItems", "all"],
-    queryFn: async () => {
-      const [activeRes, deletedRes] = await Promise.all([
-        searchStorageItems({ searchText: "", deleted: false }),
-        searchStorageItems({ searchText: "", deleted: true })
-      ])
-      return [...activeRes.data, ...deletedRes.data]
-    },
+    queryKey: ["searchItems"],
+    queryFn: () => searchItems(""),
     select: (data) =>
-      data.reduce(
+      data.data.reduce(
         (acc, item) => ({ ...acc, [item._id]: item }),
-        {} as Record<string, SearchStorageItemResponse>
+        {} as Record<string, ItemResponse>
       )
   })
 

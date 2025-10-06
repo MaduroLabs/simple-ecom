@@ -13,6 +13,7 @@ import { useState, useMemo } from "react"
 import { useMutation } from "@tanstack/react-query"
 import { CToast } from "../common/CToast"
 import { useDeliveredRequests } from "../../hooks/useDeliveredRequests"
+import { ItemResponse } from "../../hooks/models"
 
 interface StorageItemInput {
   [storageKey: string]: number // use composite key: `${itemId}__${storageItemId}`
@@ -41,10 +42,11 @@ interface Props {
       _id: string
     }[]
   }[]
+  allItems: ItemResponse[]
   date: Date
 }
 
-export const SendDeliveredRequestModal = ({ items, date }: Props) => {
+export const SendDeliveredRequestModal = ({ items, allItems, date }: Props) => {
   const { createDeliveredRequest } = useDeliveredRequests()
 
   const [quantities, setQuantities] = useState<StorageItemInput>({})
@@ -115,7 +117,7 @@ export const SendDeliveredRequestModal = ({ items, date }: Props) => {
               }}
             >
               <Text fw={600} fz="md" mb={4}>
-                {item.storageItems[0]?.name ?? item._id}{" "}
+                {allItems.find((ai) => ai._id === item._id)?.name ?? item._id}{" "}
                 <Text span c="dimmed" fz="sm">
                   (Cần: {item.quantity})
                 </Text>

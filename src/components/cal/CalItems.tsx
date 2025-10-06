@@ -1,8 +1,8 @@
 import { ScrollArea, Table, Text } from "@mantine/core"
-import { SearchStorageItemResponse } from "../../hooks/models"
+import { ItemResponse } from "../../hooks/models"
 
 interface Props {
-  allItems?: Record<string, SearchStorageItemResponse>
+  allItems?: Record<string, ItemResponse>
   items: {
     _id: string
     quantity: number
@@ -48,18 +48,8 @@ export const CalItems = ({ allItems, items }: Props) => {
           {allItems &&
             items.map((item) => (
               <Table.Tr key={item._id}>
-                <Table.Td>
-                  {allItems[item._id] ? (
-                    allItems[item._id].deletedAt ? (
-                      <Text c="red" fw={500}>
-                        {allItems[item._id].name}
-                      </Text>
-                    ) : (
-                      <Text fw={500}>{allItems[item._id].name}</Text>
-                    )
-                  ) : (
-                    <Text c="dimmed">?</Text>
-                  )}
+                <Table.Td fw={500}>
+                  {allItems[item._id]?.name ?? <Text c="dimmed">?</Text>}
                 </Table.Td>
                 <Table.Td>{item.quantity}</Table.Td>
               </Table.Tr>

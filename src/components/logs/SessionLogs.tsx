@@ -14,12 +14,10 @@ import {
   Table,
   Text
 } from "@mantine/core"
-import { IconHistory, IconListDetails } from "@tabler/icons-react"
+import { IconListDetails } from "@tabler/icons-react"
 import { format } from "date-fns"
 import { modals } from "@mantine/modals"
 import { CalFileResultModal } from "../cal/CalFileResultModal"
-import { Link } from "@tanstack/react-router"
-import { NAVS_URL } from "../../constants/navs"
 
 export const SessionLogs = () => {
   const [page, setPage] = useState(1)
@@ -27,10 +25,17 @@ export const SessionLogs = () => {
 
   const { getSessionLogs } = useSessionLogs()
 
+  const newVersionDate = new Date(import.meta.env.VITE_NEW_ITEMS_DATE)
+
   const { data: sessionLogsData, isLoading } = useQuery({
     queryKey: ["sessionLogs", page, limit],
     queryFn: () => getSessionLogs({ page, limit }),
-    select: (data) => data.data,
+    select: (data) => {
+      const newData = data.data.data.filter(
+        (log) => new Date(log.time) < newVersionDate
+      )
+      return { data: newData, total: newData.length }
+    },
     refetchOnWindowFocus: true
   })
 
@@ -60,23 +65,12 @@ export const SessionLogs = () => {
       >
         <Box>
           <Text fw={700} fz="xl" mb={2}>
-            Nhật ký kho theo ca
+            Nhật ký kho theo ca (bản cũ)
           </Text>
           <Text c="dimmed" fz="sm">
             Quản lý các log nhập xuất kho, điều chỉnh số lượng theo ca
           </Text>
         </Box>
-        <Button
-          component={Link}
-          to={`${NAVS_URL}/orders-logs`}
-          variant="outline"
-          leftSection={<IconHistory size={16} />}
-          size="md"
-          radius={"xl"}
-          color="orange"
-        >
-          Xem lại log cũ
-        </Button>
       </Flex>
       <Divider my={0} />
       <Box px={{ base: 4, md: 28 }} py={20}>

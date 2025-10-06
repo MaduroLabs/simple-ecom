@@ -4,9 +4,9 @@ import { AppLayout } from "../../../components/layouts/AppLayout"
 import { ScrollArea, Tabs } from "@mantine/core"
 import { Helmet } from "react-helmet-async"
 import { NAVS_URL } from "../../../constants/navs"
-import { SessionLogs } from "../../../components/logs/SessionLogs"
+import { SessionLogsV2 } from "../../../components/logs/SessionLogsV2"
 import { useEffect } from "react"
-import { DailyLogs } from "../../../components/logs/DailyLogs"
+import { DailyLogsV2 } from "../../../components/logs/DailyLogsV2"
 
 type LogsTab = {
   tab: string
@@ -39,19 +39,19 @@ function RouteComponent() {
   ]
 
   const handleChange = (value: string | null) => {
-    navigate({ to: `${NAVS_URL}/logs?tab=${value ?? "items"}` })
+    navigate({ to: `${NAVS_URL}/logs?tab=${value ?? "session-logs"}` })
   }
 
   useEffect(() => {
     if (!tab) {
-      navigate({ to: `${NAVS_URL}/logs`, search: { tab: "items" } })
+      navigate({ to: `${NAVS_URL}/logs`, search: { tab: "session-logs" } })
     }
   }, [])
 
   return (
     <>
       <Helmet>
-        <title>Lịch sử kho - MyCandy</title>
+        <title>Lịch sử kho | MyCandy</title>
       </Helmet>
       <AppLayout>
         <Tabs
@@ -71,11 +71,11 @@ function RouteComponent() {
 
           <ScrollArea.Autosize mah={"95%"}>
             <Tabs.Panel value="session-logs">
-              <SessionLogs />
+              <SessionLogsV2 />
             </Tabs.Panel>
 
             <Tabs.Panel value="daily-logs">
-              <DailyLogs />
+              <DailyLogsV2 />
             </Tabs.Panel>
           </ScrollArea.Autosize>
         </Tabs>

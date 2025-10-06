@@ -38,11 +38,11 @@ export const ProductModal = ({ product, refetch }: Props) => {
   })
 
   const { createProduct, updateProduct } = useProducts()
-  const { searchStorageItems } = useItems()
+  const { searchItems } = useItems()
 
   const { data: itemsData } = useQuery({
-    queryKey: ["searchStorageItems"],
-    queryFn: () => searchStorageItems({ searchText: "", deleted: false }),
+    queryKey: ["searchItems"],
+    queryFn: () => searchItems(""),
     select: (data) =>
       data.data.map((item) => ({
         value: item._id,
