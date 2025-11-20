@@ -1,4 +1,4 @@
-import { Button, Group, TextInput, Select } from "@mantine/core"
+import { Button, Group, TextInput, Select, NumberInput } from "@mantine/core"
 import { useForm, Controller } from "react-hook-form"
 import { useMutation } from "@tanstack/react-query"
 import { CToast } from "../common/CToast"
@@ -7,12 +7,17 @@ import { useSalesOrders } from "../../hooks/useSalesOrders"
 type UpdateShippingInfoFormData = {
   shippingCode?: string
   shippingType?: "shipping_vtp" | "shipping_cargo"
+  tax?: number
+  shippingCost?: number
 }
 
 type UpdateShippingInfoModalProps = {
   orderId: string
   currentShippingCode?: string
   currentShippingType?: "shipping_vtp" | "shipping_cargo"
+  currentTax?: number
+  currentShippingCost?: number
+  total: number
   onSuccess: () => void
 }
 
@@ -20,6 +25,9 @@ export const UpdateShippingInfoModal = ({
   orderId,
   currentShippingCode,
   currentShippingType,
+  currentTax,
+  currentShippingCost,
+  total,
   onSuccess
 }: UpdateShippingInfoModalProps) => {
   const { updateShippingInfo } = useSalesOrders()
@@ -27,11 +35,14 @@ export const UpdateShippingInfoModal = ({
   const {
     control,
     handleSubmit,
-    formState: { errors }
+    formState: { errors },
+    setValue
   } = useForm<UpdateShippingInfoFormData>({
     defaultValues: {
       shippingCode: currentShippingCode || "",
-      shippingType: currentShippingType || undefined
+      shippingType: currentShippingType || undefined,
+      tax: currentTax || undefined,
+      shippingCost: currentShippingCost || undefined
     }
   })
 
@@ -54,6 +65,10 @@ export const UpdateShippingInfoModal = ({
 
   const onSubmit = (data: UpdateShippingInfoFormData) => {
     mutation.mutate(data)
+  }
+
+  const applyTax = (rate: number) => {
+    setValue("tax", Math.floor((total * rate) / 100))
   }
 
   return (
@@ -87,6 +102,59 @@ export const UpdateShippingInfoModal = ({
             error={errors.shippingType?.message}
             mb="md"
             clearable
+          />
+        )}
+      />
+
+      <Controller
+        name="tax"
+        control={control}
+        render={({ field }) => (
+          <NumberInput
+            {...field}
+            label="Thuế"
+            placeholder="Nhập thuế"
+            error={errors.tax?.message}
+            mb="md"
+            min={0}
+            styles={{
+              section: {
+                display: "flex",
+                justifyContent: "space-between",
+                width: "100px"
+              }
+            }}
+            rightSection={
+              <>
+                <Button
+                  radius={"xl"}
+                  size="xs"
+                  variant="light"
+                  onClick={() => applyTax(0.75)}
+                >
+                  Thuế 0.75%
+                </Button>
+              </>
+            }
+            thousandSeparator=","
+            suffix=" đ"
+          />
+        )}
+      />
+
+      <Controller
+        name="shippingCost"
+        control={control}
+        render={({ field }) => (
+          <NumberInput
+            {...field}
+            label="Phí vận chuyển"
+            placeholder="Nhập phí vận chuyển"
+            error={errors.shippingCost?.message}
+            mb="md"
+            min={0}
+            thousandSeparator=","
+            suffix=" đ"
           />
         )}
       />

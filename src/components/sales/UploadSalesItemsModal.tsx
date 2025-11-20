@@ -1,9 +1,13 @@
 import { useState } from "react"
-import { Button, FileButton, Group, Text } from "@mantine/core"
-import { notifications } from "@mantine/notifications"
-import { modals } from "@mantine/modals"
-import { IconFileSpreadsheet, IconCheck, IconX } from "@tabler/icons-react"
+import { useMutation } from "@tanstack/react-query"
+import { Button, FileButton, Group, Stack, Text, Divider } from "@mantine/core"
+import {
+  IconFileSpreadsheet,
+  IconUpload,
+  IconDownload
+} from "@tabler/icons-react"
 import { useSalesItems } from "../../hooks/useSalesItems"
+import { CToast } from "../common/CToast"
 
 interface UploadSalesItemsModalProps {
   onSuccess: () => void
@@ -12,92 +16,119 @@ interface UploadSalesItemsModalProps {
 export const UploadSalesItemsModal = ({
   onSuccess
 }: UploadSalesItemsModalProps) => {
-  const { uploadSalesItems } = useSalesItems()
+  const { uploadSalesItems, downloadSalesItemsTemplate } = useSalesItems()
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
-  const [uploading, setUploading] = useState(false)
 
-  const handleUpload = async () => {
+  const { mutate: uploadFile, isPending: uploading } = useMutation({
+    mutationFn: (file: File) => uploadSalesItems(file),
+    onSuccess: () => {
+      CToast.success({
+        title: "Upload thành công - Dữ liệu sản phẩm đã được import"
+      })
+      onSuccess()
+    },
+    onError: (error: any) => {
+      CToast.error({
+        title: error?.response?.data?.message || "Có lỗi xảy ra khi upload file"
+      })
+    }
+  })
+
+  const { mutate: downloadTemplate, isPending: isDownloading } = useMutation({
+    mutationFn: () => downloadSalesItemsTemplate(),
+    onSuccess: (response) => {
+      const blob = new Blob([response.data], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      })
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement("a")
+      link.href = url
+      link.download = `sales-items-template-${new Date().getTime()}.xlsx`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+      CToast.success({
+        title: "Đã tải xuống template thành công"
+      })
+    },
+    onError: () => {
+      CToast.error({
+        title: "Có lỗi xảy ra khi tải template"
+      })
+    }
+  })
+
+  const handleUpload = () => {
     if (!selectedFile) {
-      notifications.show({
-        title: "Lỗi",
-        message: "Vui lòng chọn file",
-        color: "red",
-        icon: <IconX />
+      CToast.error({
+        title: "Vui lòng chọn file XLSX để upload"
       })
       return
     }
 
-    setUploading(true)
-    try {
-      await uploadSalesItems(selectedFile)
-      notifications.show({
-        title: "Thành công",
-        message: "Đồng bộ file thành công",
-        color: "green",
-        icon: <IconCheck />
-      })
-      onSuccess()
-    } catch (error) {
-      notifications.show({
-        title: "Lỗi",
-        message: "Không thể đồng bộ file",
-        color: "red",
-        icon: <IconX />
-      })
-    } finally {
-      setUploading(false)
-    }
+    uploadFile(selectedFile)
+  }
+
+  const handleDownloadTemplate = () => {
+    downloadTemplate()
   }
 
   return (
-    <div className="space-y-4">
+    <Stack gap="md">
       <Text size="sm" c="dimmed">
-        Chọn file Excel hoặc CSV chứa danh sách sản phẩm để đồng bộ
+        Upload file Excel (.xlsx) để import danh sách sản phẩm. File cần có các
+        cột: Mã SP, Tên (Tiếng Việt), Tên (Tiếng Trung), Nhà máy, Nguồn, Giá,
+        Quy cách, v.v.
       </Text>
 
+      {/* Download Template Section */}
+      <Button
+        leftSection={<IconDownload size={16} />}
+        onClick={handleDownloadTemplate}
+        loading={isDownloading}
+        variant="outline"
+        fullWidth
+      >
+        Tải template mẫu
+      </Button>
+
+      <Divider label="Hoặc" labelPosition="center" />
+
+      {/* Upload Section */}
       <FileButton
         onChange={setSelectedFile}
-        accept=".xlsx,.xls,.csv"
-        disabled={uploading}
+        accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       >
         {(props) => (
           <Button
             {...props}
+            leftSection={<IconFileSpreadsheet size={16} />}
             variant="light"
             fullWidth
-            leftSection={<IconFileSpreadsheet size={16} />}
           >
-            {selectedFile ? "Chọn file khác" : "Chọn file"}
+            {selectedFile ? selectedFile.name : "Chọn file XLSX"}
           </Button>
         )}
       </FileButton>
 
       {selectedFile && (
-        <div className="rounded-lg bg-gray-50 p-3">
-          <Text size="sm" fw={500}>
-            File đã chọn:
-          </Text>
-          <Text size="sm" c="dimmed">
-            {selectedFile.name}
-          </Text>
-          <Text size="xs" c="dimmed">
-            {(selectedFile.size / 1024).toFixed(2)} KB
-          </Text>
-        </div>
+        <Text size="sm" c="dimmed">
+          Đã chọn: <strong>{selectedFile.name}</strong> (
+          {(selectedFile.size / 1024).toFixed(2)} KB)
+        </Text>
       )}
 
       <Group justify="flex-end" mt="md">
         <Button
-          variant="subtle"
-          onClick={() => modals.closeAll()}
-          disabled={uploading}
+          leftSection={<IconUpload size={16} />}
+          onClick={handleUpload}
+          loading={uploading}
+          disabled={!selectedFile}
         >
-          Hủy
-        </Button>
-        <Button onClick={handleUpload} loading={uploading}>
-          Đồng bộ
+          Upload
         </Button>
       </Group>
-    </div>
+    </Stack>
   )
 }
