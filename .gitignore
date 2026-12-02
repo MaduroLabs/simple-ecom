@@ -1,3 +1,15 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+dist/
+**/dist/
+dist-ssr/
+build/
+coverage/
+.nyc_output/
+
 # Logs
 *.log
 npm-debug.log*
@@ -6,21 +18,49 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Local environment files (keep only safe templates tracked)
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
 *.local
 
-# Editor directories and files
+# Editor and OS files
 .vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
 !.vscode/extensions.json
-.idea
+.idea/
 .DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
-.gitnexus
-.vercel
-.env
+*.sublime-workspace
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+
+# Deployment/tooling state
+.vercel/
+.gitnexus/
+.codex/
+
+# Runtime, temporary, and local data
+pids/
+*.pid
+*.seed
+*.pid.lock
+.temp/
+.tmp/
+temp-scripts/
+backups/
+prodbackups/
+dump/
+
+# Diagnostic reports
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json

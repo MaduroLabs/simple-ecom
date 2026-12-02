@@ -1,0 +1,69 @@
+name: Web build verification
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "24"
+  YARN_VERSION: "1.22.22"
+
+jobs:
+  verify:
+    name: Build web output
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 10
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+          cache-dependency-path: apps/web/yarn.lock
+
+      - name: Set up Yarn
+        run: npm install --global yarn@${YARN_VERSION}
+
+      - name: Report build toolchain
+        run: |
+          node --version
+          yarn --version
+
+      - name: Install dependencies
+        working-directory: apps/web
+        run: yarn install --frozen-lockfile --production=false --non-interactive
+
+      - name: Build
+        working-directory: apps/web
+        run: yarn build
+
+      - name: Verify build output
+        run: |
+          test -f apps/web/dist/index.html
+          test -d apps/web/dist/assets
+          test -f apps/web/dist/manifest.webmanifest
+          test "$(find apps/web/dist -type f | wc -l | tr -d ' ')" -gt 0
+          printf 'Build output: '
+          du -sh apps/web/dist
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist-${{ github.sha }}
+          path: apps/web/dist
+          if-no-files-found: error
+          retention-days: 7
