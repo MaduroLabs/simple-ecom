@@ -1,0 +1,98 @@
+import {
+  Controller,
+  Post,
+  Put,
+  Get,
+  Body,
+  HttpCode,
+  HttpStatus,
+  Query,
+  UseGuards,
+  Delete,
+  Param,
+  Req
+} from "@nestjs/common"
+import { ItemsService } from "./items.service"
+import { ItemDto } from "./dto/item.dto"
+import { Item } from "../database/mongoose/schemas/Item"
+import { JwtAuthGuard } from "../auth/jwt-auth.guard"
+import { PermissionsGuard } from "../permissions/permissions.guard"
+import { Permissions } from "../permissions/permissions.decorator"
+import { SystemLogsService } from "../systemlogs/systemlogs.service"
+
+@Controller("items")
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+export class ItemsController {
+  constructor(
+    private readonly itemsService: ItemsService,
+    private readonly systemLogsService: SystemLogsService
+  ) {}
+
+  @Permissions()
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  async createItem(@Body() item: ItemDto, @Req() req): Promise<Item> {
+    const created = await this.itemsService.createItem(item)
+    void this.systemLogsService.createSystemLog(
+      {
+        type: "items",
+        action: "created",
+        entity: "item",
+        entityId: created._id.toString(),
+        result: "success",
+        meta: { name: created.name }
+      },
+      req.user.userId
+    )
+    return created
+  }
+
+  @Permissions()
+  @Put()
+  @HttpCode(HttpStatus.OK)
+  async updateItem(@Body() item: Item, @Req() req): Promise<Item> {
+    const updated = await this.itemsService.updateItem(item)
+    void this.systemLogsService.createSystemLog(
+      {
+        type: "items",
+        action: "updated",
+        entity: "item",
+        entityId: updated._id.toString(),
+        result: "success"
+      },
+      req.user.userId
+    )
+    return updated
+  }
+
+  @Permissions()
+  @Get("/item")
+  @HttpCode(HttpStatus.OK)
+  async getItem(@Query("id") id: string): Promise<Item> {
+    return this.itemsService.getItem(id)
+  }
+
+  @Permissions()
+  @Get("/search")
+  @HttpCode(HttpStatus.OK)
+  async searchItems(@Query("searchText") searchText: string): Promise<Item[]> {
+    return this.itemsService.searchItems(searchText)
+  }
+
+  @Permissions()
+  @Delete(":id")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async deleteItem(@Param("id") id: string, @Req() req): Promise<void> {
+    await this.itemsService.deleteItem(id)
+    void this.systemLogsService.createSystemLog(
+      {
+        type: "items",
+        action: "deleted",
+        entity: "item",
+        entityId: id,
+        result: "success"
+      },
+      req.user.userId
+    )
+  }
+}
