@@ -25,9 +25,8 @@ Mặc định Vite sẽ chạy ở `http://localhost:5173`.
 
 Dự án dùng biến môi trường dạng `VITE_*` (Vite). Tham khảo file mẫu:
 
-- `.env.in` (mẫu)
-- `.env` (local)
-- `.env.staging` (staging)
+- `.env.example` (safe template)
+- `.env` (local, untracked)
 
 Các biến thường dùng:
 
@@ -68,10 +67,10 @@ src/
 - date-fns / dayjs, socket.io-client
 - TailwindCSS (utilities)
 
-## Deploy
+## Build output
 
-- Build artifact nằm ở `dist/` (phục vụ qua Nginx/Static hosting).
-- Deploy staging bằng Docker (xem script `up:staging` trong `package.json`).
+- Build artifact nằm ở `dist/`.
+- Deployment is intentionally not configured in this repository migration.
 
 ## Changelog
 
