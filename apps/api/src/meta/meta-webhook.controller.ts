@@ -19,10 +19,9 @@ export class MetaWebhookController {
     const mode = query["hub.mode"]
     const token = query["hub.verify_token"]
     const challenge = query["hub.challenge"]
-    const verifyToken = process.env.META_VERIFY_TOKEN
+    const verifyToken = process.env.META_VERIFY_TOKEN?.trim()
 
-    console.log(mode, token, verifyToken)
-    if (mode === "subscribe" && token === verifyToken) {
+    if (verifyToken && token && mode === "subscribe" && token === verifyToken) {
       return res.status(200).send(challenge)
     }
     return res.sendStatus(403)
@@ -30,6 +29,10 @@ export class MetaWebhookController {
 
   @Post()
   async receive(@Req() req, @Res() res) {
+    if (!process.env.META_PAGE_TOKEN?.trim()) {
+      return res.sendStatus(503)
+    }
+
     const body = req.body
     // Loop qua các entry/messaging event
     for (const entry of body.entry || []) {

@@ -168,7 +168,10 @@ const script = `/*
  */
 {
 const EXECUTE = false
-const DATABASE_NAME = "data"
+const DATABASE_NAME = typeof process !== "undefined" ? process.env.DB_NAME?.trim() : ""
+if (!DATABASE_NAME) {
+  throw new Error("DB_NAME is required; refusing to use an implicit database")
+}
 const MIGRATION_ID = "role-to-direct-permissions-2026-08-23-v1"
 const appDb = db.getSiblingDB(DATABASE_NAME)
 const users = appDb.users

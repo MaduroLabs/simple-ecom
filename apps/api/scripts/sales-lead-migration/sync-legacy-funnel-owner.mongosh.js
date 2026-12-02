@@ -8,7 +8,10 @@
 
 {
 const EXECUTE = false
-const DATABASE_NAME = "data"
+const DATABASE_NAME = typeof process !== "undefined" ? process.env.DB_NAME?.trim() : ""
+if (!DATABASE_NAME) {
+  throw new Error("DB_NAME is required; refusing to use an implicit database")
+}
 const MIGRATION_ID = "sales-legacy-funnel-owner-sync-2026-07-19-v1"
 
 const appDb = db.getSiblingDB(DATABASE_NAME)

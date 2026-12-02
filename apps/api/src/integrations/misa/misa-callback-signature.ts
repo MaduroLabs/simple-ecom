@@ -22,9 +22,9 @@ export function verifyMisaCallbackSignature(input: {
   const configuredAppId = input.configuredAppId?.trim()
   if (!configuredAppId) {
     return {
-      valid: true,
-      enforced: false,
-      reason: "MISA_APP_ID is not configured"
+      valid: false,
+      enforced: true,
+      reason: "MISA_APP_ID is not configured; MISA integration is inactive"
     }
   }
 

@@ -20,15 +20,34 @@ function payload(overrides = {}) {
 }
 
 async function main() {
-  const service = new MisaCallbackService(new MisaCallbackIdempotencyService())
-
   delete process.env.MISA_APP_ID
-  let result = await service.handleCallback(parseMisaCallbackDto(payload()))
+  await assert.rejects(
+    () =>
+      new MisaCallbackService(new MisaCallbackIdempotencyService()).handleCallback(
+        parseMisaCallbackDto(payload())
+      ),
+    { status: 401 }
+  )
+
+  process.env.MISA_APP_ID = "misa-app-id"
+  const sign = (value) => ({
+    ...value,
+    signature: createHmac("sha256", process.env.MISA_APP_ID)
+      .update(value.data, "utf8")
+      .digest("hex")
+  })
+
+  const service = new MisaCallbackService(new MisaCallbackIdempotencyService())
+  let result = await service.handleCallback(
+    parseMisaCallbackDto(sign(payload()))
+  )
   assert.equal(result.duplicate, false)
-  result = await service.handleCallback(parseMisaCallbackDto(payload()))
+  result = await service.handleCallback(parseMisaCallbackDto(sign(payload())))
   assert.equal(result.duplicate, true)
 
-  const parsed = parseMisaCallbackDto(payload({ data: '{"org_refid":"order-456"}' }))
+  const parsed = parseMisaCallbackDto(
+    sign(payload({ data: '{"org_refid":"order-456"}' }))
+  )
   const parsedResult = await new MisaCallbackService(
     new MisaCallbackIdempotencyService()
   ).handleCallback(parsed)
@@ -36,17 +55,16 @@ async function main() {
 
   const malformedResult = await new MisaCallbackService(
     new MisaCallbackIdempotencyService()
-  ).handleCallback(parseMisaCallbackDto(payload({ data: "not json" })))
+  ).handleCallback(parseMisaCallbackDto(sign(payload({ data: "not json" }))))
   assert.equal(malformedResult.handler, "save_voucher")
 
   const unknownResult = await new MisaCallbackService(
     new MisaCallbackIdempotencyService()
-  ).handleCallback(parseMisaCallbackDto(payload({ data_type: 999 })))
+  ).handleCallback(parseMisaCallbackDto(sign(payload({ data_type: 999 }))))
   assert.equal(unknownResult.handler, "unknown")
 
   assert.throws(() => parseMisaCallbackDto({ success: "yes" }))
 
-  process.env.MISA_APP_ID = "misa-app-id"
   await assert.rejects(
     () =>
       new MisaCallbackService(new MisaCallbackIdempotencyService()).handleCallback(
@@ -55,10 +73,7 @@ async function main() {
     { status: 401 }
   )
 
-  const signed = payload()
-  signed.signature = createHmac("sha256", process.env.MISA_APP_ID)
-    .update(signed.data, "utf8")
-    .digest("hex")
+  const signed = sign(payload())
   const signedResult = await new MisaCallbackService(
     new MisaCallbackIdempotencyService()
   ).handleCallback(parseMisaCallbackDto(signed))
@@ -74,10 +89,7 @@ async function main() {
   try {
     const address = app.getHttpServer().address()
     const url = `http://127.0.0.1:${address.port}/api/integrations/misa/callback`
-    const httpPayload = payload()
-    httpPayload.signature = createHmac("sha256", process.env.MISA_APP_ID)
-      .update(httpPayload.data, "utf8")
-      .digest("hex")
+    const httpPayload = sign(payload())
 
     const accepted = await fetch(url, {
       method: "POST",

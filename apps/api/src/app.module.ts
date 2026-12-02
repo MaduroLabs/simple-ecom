@@ -62,7 +62,31 @@ import { MisaModule } from "./integrations/misa/misa.module"
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: [`.env.${process.env.NODE_ENV}`, ".env"]
+      envFilePath: [`.env.${process.env.NODE_ENV}`, ".env"],
+      validate: (config) => {
+        const databaseUrl = String(config.DATABASE_URL ?? "").trim()
+        const dbName = String(config.DB_NAME ?? "").trim()
+        const jwtSecret = String(config.JWT_SECRET ?? "").trim()
+
+        if (!databaseUrl) {
+          throw new Error("DATABASE_URL is required")
+        }
+        if (!dbName || dbName.toLowerCase() === "data") {
+          throw new Error("DB_NAME must be explicitly set to an isolated database")
+        }
+        if (
+          jwtSecret.length < 32 ||
+          /^(?:secret|jwt-secret|change(?:[-_ ]?me|[-_ ]?with)|replace(?:[-_ ]?me|[-_ ]?with)|your[-_ ]|example|placeholder|dev[-_ ]?secret)/i.test(
+            jwtSecret
+          )
+        ) {
+          throw new Error(
+            "JWT_SECRET must be a non-placeholder value of at least 32 characters"
+          )
+        }
+
+        return config
+      }
     }),
     DatabaseModule,
     UsersModule,
@@ -77,8 +101,8 @@ import { MisaModule } from "./integrations/misa/misa.module"
     ReadyCombosModule,
     OrderLogsModule,
     PackingRulesModule,
-    MongooseModule.forRoot(process.env.DATABASE_URL, {
-      dbName: "data"
+    MongooseModule.forRoot(process.env.DATABASE_URL as string, {
+      dbName: process.env.DB_NAME as string
     }),
     IncomeModule,
     MonthGoalModule,

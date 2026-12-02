@@ -3,9 +3,9 @@ require("dotenv").config()
 const mongoose = require("mongoose")
 const { fromZonedTime } = require("date-fns-tz")
 
-const API_BASE_URL = process.env.API_BASE_URL || "http://127.0.0.1:3333/api/v1"
+const API_BASE_URL = process.env.API_BASE_URL || "http://localhost:3333/api/v1"
 const DATABASE_URL = process.env.DATABASE_URL
-const DB_NAME = process.env.DB_NAME || "data"
+const DB_NAME = process.env.DB_NAME
 const SHOPEE_TZ = "Asia/Ho_Chi_Minh"
 
 function assert(condition, message) {
@@ -214,6 +214,7 @@ async function testDeleteShopeeIncomes(token, channelId, productId) {
 
 async function main() {
   assert(DATABASE_URL, "DATABASE_URL is required")
+  assert(DB_NAME, "DB_NAME is required")
 
   await mongoose.connect(DATABASE_URL, { dbName: DB_NAME })
 

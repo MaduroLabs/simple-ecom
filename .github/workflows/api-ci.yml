@@ -1,0 +1,51 @@
+name: API build verification
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "20"
+
+jobs:
+  verify:
+    name: Build and test API
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 10
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
+
+      - name: Install dependencies
+        working-directory: apps/api
+        run: npm ci --legacy-peer-deps
+
+      - name: Build application
+        working-directory: apps/api
+        run: npm run build
+
+      - name: Run range and order regression checks
+        working-directory: apps/api
+        run: node scripts/test-range-stats-order-split.js
+
+      - name: Run MISA callback regression checks
+        working-directory: apps/api
+        run: node scripts/test-misa-callback.js

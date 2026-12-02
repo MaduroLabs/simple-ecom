@@ -1,4 +1,4 @@
-// Paste this entire file into MongoDB Compass Mongosh after `use("data")`.
+// Set DB_NAME explicitly before pasting this file, then run `use(DB_NAME)`.
 // First run with EXECUTE = false to review, then change it to true and run again.
 
 const EXECUTE = false

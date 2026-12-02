@@ -1,14 +1,16 @@
 # Sales Lead migration scripts
 
-Các script ở đây chạy bằng `mongosh` trên production. Không nhúng URI, user
-ID hoặc credentials vào source code.
+Các script ở đây chạy bằng `mongosh`. Không nhúng URI, user ID hoặc credentials
+vào source code. Database phải được chọn tường minh qua `DB_NAME`; môi trường
+development dùng `secom_dev`, còn production phải truyền đúng tên database
+production khi được phê duyệt.
 
 ## Bước tiếp theo sau backup: preflight chỉ đọc
 
 Chạy từ checkout đúng version sẽ deploy production:
 
 ```bash
-SALES_LEAD_DB_NAME=data \
+DB_NAME=secom_dev \
 mongosh "$DATABASE_URL" --quiet \
   --file scripts/sales-lead-migration/preflight.mongosh.js \
   > sales-lead-preflight.json

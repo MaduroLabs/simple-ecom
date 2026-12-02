@@ -6,9 +6,10 @@
  */
 
 const databaseName =
-  typeof process !== "undefined" && process.env.SALES_LEAD_DB_NAME
-    ? process.env.SALES_LEAD_DB_NAME
-    : "data"
+  typeof process !== "undefined" ? process.env.DB_NAME?.trim() : ""
+if (!databaseName) {
+  throw new Error("DB_NAME is required; refusing to use an implicit database")
+}
 const appDb = db.getSiblingDB(databaseName)
 
 const toId = (value) => (value ? value.toString() : null)
