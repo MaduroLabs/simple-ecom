@@ -6,20 +6,20 @@ Frontend nội bộ cho hệ thống quản trị & vận hành bán hàng (MyCa
 
 ## Yêu cầu
 
-- Node.js 18+ (khuyến nghị)
-- Package manager: `npm` / `pnpm` / `yarn`
+- Node.js 20+ (khuyến nghị Node 22)
+- pnpm `12.16.1` (được pin ở root `package.json`)
 
 ## Cài đặt & chạy local
 
 ```bash
-# cài deps
-npm install
+# chạy từ repository root
+pnpm install
 
 # chạy dev
-npm run start
+pnpm dev:web
 ```
 
-Mặc định Vite sẽ chạy ở `http://localhost:5173`.
+Vite chạy ở cổng được cấu hình bởi ứng dụng, mặc định là `http://localhost:8386`.
 
 ## Cấu hình môi trường
 
@@ -38,11 +38,11 @@ Các biến thường dùng:
 ## Scripts
 
 ```bash
-npm run start      # dev
-npm run build      # typecheck + build
-npm run preview    # preview build
-npm run lint       # eslint
-npm run routes     # generate TanStack Router tree
+pnpm --filter @secom/web run dev      # dev
+pnpm build:web                         # typecheck + build
+pnpm --filter @secom/web run preview   # preview build
+pnpm lint                              # eslint
+pnpm --filter @secom/web run routes    # generate TanStack Router tree
 ```
 
 ## Cấu trúc thư mục (rút gọn)

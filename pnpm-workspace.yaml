@@ -1,0 +1,8 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# pnpm 12 requires dependency build scripts to be explicitly decided.
+allowBuilds:
+  esbuild: true
+  "@scarf/scarf": false

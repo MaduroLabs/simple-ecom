@@ -1,0 +1,19 @@
+{
+  "name": "@secom/monorepo",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @secom/web --filter @secom/api run dev",
+    "dev:web": "pnpm --filter @secom/web run dev",
+    "dev:api": "pnpm --filter @secom/api run dev",
+    "build": "pnpm -r --if-present run build",
+    "build:web": "pnpm --filter @secom/web run build",
+    "build:api": "pnpm --filter @secom/api run build",
+    "lint": "pnpm --filter @secom/web run lint",
+    "test": "pnpm --filter @secom/api run test"
+  }
+}

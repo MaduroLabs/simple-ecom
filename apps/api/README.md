@@ -135,7 +135,28 @@ Chỉ log unexpected (non-HTTP) errors hiện tại. Các lỗi Http (400/403/..
 
 ## Chạy Dự Án
 
-(Điền nếu cần: docker-compose, .env mẫu, v.v.)
+Từ thư mục gốc monorepo:
+
+```bash
+pnpm install
+cp apps/api/.env.example apps/api/.env
+pnpm dev:api
+```
+
+API mặc định chạy tại `http://localhost:3333`. Local development phải đặt
+`DATABASE_URL` ở mức host, `DB_NAME=secom_dev`, và dùng một `JWT_SECRET` được
+sinh riêng. Không dùng database production hoặc credential của hệ thống cũ.
+
+Có thể build/chạy độc lập trong thư mục này:
+
+```bash
+pnpm run build
+pnpm run test
+pnpm run start:prod
+```
+
+Docker build phải dùng repository root làm context, ví dụ:
+`docker build -f apps/api/Dockerfile .`.
 
 ## Mở Rộng Tương Lai
 
