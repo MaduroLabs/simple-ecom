@@ -1,10 +1,10 @@
 {
-  "name": "vite-project",
+  "name": "@secom/web",
   "private": true,
   "version": "4.3.0",
   "type": "module",
-  "packageManager": "yarn@1.22.22",
   "scripts": {
+    "dev": "vite",
     "start": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",

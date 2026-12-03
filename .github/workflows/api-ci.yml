@@ -14,6 +14,7 @@ concurrency:
 
 env:
   NODE_VERSION: "20"
+  PNPM_VERSION: "12.16.1"
 
 jobs:
   verify:
@@ -27,25 +28,31 @@ jobs:
         with:
           fetch-depth: 10
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-          cache-dependency-path: apps/api/package-lock.json
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Report build toolchain
+        run: |
+          node --version
+          pnpm --version
 
       - name: Install dependencies
-        working-directory: apps/api
-        run: npm ci --legacy-peer-deps
+        run: pnpm install --frozen-lockfile
 
       - name: Build application
-        working-directory: apps/api
-        run: npm run build
+        run: pnpm --filter @secom/api run build
 
       - name: Run range and order regression checks
-        working-directory: apps/api
-        run: node scripts/test-range-stats-order-split.js
+        run: pnpm --filter @secom/api exec node scripts/test-range-stats-order-split.js
 
       - name: Run MISA callback regression checks
-        working-directory: apps/api
-        run: node scripts/test-misa-callback.js
+        run: pnpm --filter @secom/api exec node scripts/test-misa-callback.js

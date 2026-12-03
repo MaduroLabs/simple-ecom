@@ -1,14 +1,16 @@
 {
-  "name": "candy-cal-be",
+  "name": "@secom/api",
   "version": "0.0.1",
   "description": "A NestJS project",
   "main": "dist/main.js",
   "scripts": {
     "start": "nest start",
+    "dev": "nest start --watch",
     "start:dev": "nest start --watch",
     "build": "nest build",
-    "test:misa-callback": "npm run build && node scripts/test-misa-callback.js",
-    "test:range-stats-orders": "npm run build && node scripts/test-range-stats-order-split.js",
+    "test": "pnpm run build && node scripts/test-range-stats-order-split.js && node scripts/test-misa-callback.js",
+    "test:misa-callback": "pnpm run build && node scripts/test-misa-callback.js",
+    "test:range-stats-orders": "pnpm run build && node scripts/test-range-stats-order-split.js",
     "test:shopee-delete-api": "node scripts/test-shopee-delete-api.js",
     "start:prod": "node dist/main"
   },
